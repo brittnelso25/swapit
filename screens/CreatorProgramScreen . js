@@ -1,0 +1,189 @@
+// CreatorProgramScreen.js - Creator Monetization
+// Expo SDK 55
+
+import React, { useState } from 'react';
+import { View, Text, ScrollView, TouchableOpacity, StyleSheet, TextInput, Alert, Image, Linking } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
+
+const TEAL = '#0D9488';
+const CORAL = '#F97316';
+const PURPLE = '#8B5CF6';
+
+const TIERS = [
+  { name: 'Starter', color: '#6B7280', min: 0, max: 99, commission: '5%', perks: ['Creator badge', 'Affiliate link'] },
+  { name: 'Bronze', color: '#CD7F32', min: 100, max: 499, commission: '7%', perks: ['Bronze badge', 'Priority support', 'Monthly reports'] },
+  { name: 'Silver', color: '#94A3B8', min: 500, max: 1999, commission: '8%', perks: ['Silver badge', 'Early feature access', 'Direct creator Slack'] },
+  { name: 'Gold', color: '#F59E0B', min: 2000, max: 4999, commission: '9%', perks: ['Gold badge', 'Co-marketing opps', 'Custom promo codes'] },
+  { name: 'Platinum', color: PURPLE, min: 5000, max: null, commission: '10%', perks: ['Platinum badge', 'Revenue share deal', 'Product roadmap input'] },
+];
+
+const MY_STATS = {
+  tier: 'Bronze', signups: 347, views: 89000, trades: 23, earnings: 142.50,
+  pending: 18.00, this_month: 67.20, affiliate_link: 'https://swapit.app/join/creator_ALEX',
+};
+
+export default function CreatorProgramScreen({ navigation }) {
+  const insets = useSafeAreaInsets();
+  const [activeTab, setActiveTab] = useState('overview');
+  const currentTier = TIERS.find(function(t) { return t.name === MY_STATS.tier; }) || TIERS[0];
+
+  const handleApply = () => {
+    Alert.alert('Apply to Creator Program', 'You will be redirected to fill out the application form.',
+      [{ text: 'Cancel', style: 'cancel' }, { text: 'Apply', onPress: function() { Linking.openURL('https://swapit.app/creators/apply'); } }]);
+  };
+
+  return (
+    <View style={[styles.container, { paddingTop: insets.top }]}>
+      <View style={styles.header}>
+        <TouchableOpacity onPress={() => navigation.goBack()}>
+          <Ionicons name="arrow-back" size={24} color="#0F172A" />
+        </TouchableOpacity>
+        <Text style={styles.headerTitle}>Creator Program</Text>
+        <View style={{ width: 24 }} />
+      </View>
+
+      <View style={styles.tabRow}>
+        {['overview', 'earnings', 'tiers'].map(function(tab) {
+          return (
+            <TouchableOpacity key={tab} style={[styles.tab, activeTab === tab && styles.tabActive]} onPress={() => setActiveTab(tab)}>
+              <Text style={[styles.tabText, activeTab === tab && styles.tabTextActive]}>
+                {tab.charAt(0).toUpperCase() + tab.slice(1)}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
+      </View>
+
+      <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 40 }}>
+        {activeTab === 'overview' && (
+          <>
+            <LinearGradient colors={[PURPLE, '#6D28D9']} style={styles.heroBanner}>
+              <Text style={styles.heroTitle}>Creator Program</Text>
+              <Text style={styles.heroSubtitle}>Earn 10% commission on every subscription you drive. Your audience, your revenue.</Text>
+              <View style={[styles.tierBadge, { backgroundColor: currentTier.color }]}>
+                <Text style={styles.tierBadgeText}>{currentTier.name + ' Creator'}</Text>
+              </View>
+            </LinearGradient>
+            <View style={styles.statsGrid}>
+              {[
+                { label: 'Signups', value: MY_STATS.signups, icon: 'people-outline', color: TEAL },
+                { label: 'Video Views', value: (MY_STATS.views / 1000).toFixed(0) + 'k', icon: 'eye-outline', color: CORAL },
+                { label: 'Trades Driven', value: MY_STATS.trades, icon: 'swap-horizontal-outline', color: PURPLE },
+                { label: 'Total Earned', value: '$' + MY_STATS.earnings, icon: 'wallet-outline', color: '#10B981' },
+              ].map(function(stat) {
+                return (
+                  <View key={stat.label} style={styles.statCard}>
+                    <Ionicons name={stat.icon} size={24} color={stat.color} />
+                    <Text style={styles.statValue}>{stat.value}</Text>
+                    <Text style={styles.statLabel}>{stat.label}</Text>
+                  </View>
+                );
+              })}
+            </View>
+            <Text style={styles.sectionTitle}>Your Affiliate Link</Text>
+            <View style={styles.linkBox}>
+              <Text style={styles.linkText} numberOfLines={1}>{MY_STATS.affiliate_link}</Text>
+              <TouchableOpacity><Ionicons name="copy-outline" size={18} color={TEAL} /></TouchableOpacity>
+            </View>
+            <Text style={styles.sectionTitle}>Content Tips</Text>
+            {[
+              'Show a real swap story - viewers love before/after',
+              'Compare prices: Swap It vs. selling on eBay',
+              'Do a live trade walkthrough',
+              'Use hashtags: #swapit #tradeit #zerowaste',
+            ].map(function(tip) {
+              return (
+                <View key={tip} style={styles.tipRow}>
+                  <Ionicons name="bulb-outline" size={16} color={CORAL} />
+                  <Text style={styles.tipText}>{tip}</Text>
+                </View>
+              );
+            })}
+          </>
+        )}
+
+        {activeTab === 'earnings' && (
+          <>
+            <View style={styles.earningsCard}>
+              <Text style={styles.earningsLabel}>Available to Withdraw</Text>
+              <Text style={styles.earningsAmount}>{'$' + MY_STATS.pending.toFixed(2)}</Text>
+              <TouchableOpacity style={styles.withdrawBtn}><Text style={styles.withdrawBtnText}>Withdraw to Bank</Text></TouchableOpacity>
+            </View>
+            <View style={styles.earningsRow}><Text style={styles.earningsKey}>This month</Text><Text style={styles.earningsVal}>{'$' + MY_STATS.this_month.toFixed(2)}</Text></View>
+            <View style={styles.earningsRow}><Text style={styles.earningsKey}>Total earned</Text><Text style={styles.earningsVal}>{'$' + MY_STATS.earnings.toFixed(2)}</Text></View>
+            <View style={styles.earningsRow}><Text style={styles.earningsKey}>Commission rate</Text><Text style={styles.earningsVal}>{currentTier.commission}</Text></View>
+          </>
+        )}
+
+        {activeTab === 'tiers' && (
+          <>
+            {TIERS.map(function(tier) {
+              const isCurrent = tier.name === MY_STATS.tier;
+              return (
+                <View key={tier.name} style={[styles.tierCard, isCurrent && styles.tierCardActive]}>
+                  <View style={[styles.tierDot, { backgroundColor: tier.color }]} />
+                  <View style={{ flex: 1 }}>
+                    <View style={styles.tierHeader}>
+                      <Text style={styles.tierName}>{tier.name}</Text>
+                      {isCurrent && <Text style={styles.currentLabel}>CURRENT</Text>}
+                      <Text style={styles.tierCommission}>{tier.commission + ' commission'}</Text>
+                    </View>
+                    <Text style={styles.tierRange}>{tier.min + (tier.max ? '-' + tier.max : '+') + ' signups'}</Text>
+                    {tier.perks.map(function(perk) {
+                      return (<View key={perk} style={styles.perkRow}><Ionicons name="checkmark" size={14} color={tier.color} /><Text style={styles.perkText}>{perk}</Text></View>);
+                    })}
+                  </View>
+                </View>
+              );
+            })}
+          </>
+        )}
+      </ScrollView>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: '#F8FAFC' },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingVertical: 14, backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#E2E8F0' },
+  headerTitle: { fontSize: 17, fontWeight: '700', color: '#0F172A' },
+  tabRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: '#E2E8F0', backgroundColor: '#fff' },
+  tab: { flex: 1, paddingVertical: 12, alignItems: 'center' },
+  tabActive: { borderBottomWidth: 2, borderBottomColor: PURPLE },
+  tabText: { fontSize: 14, fontWeight: '600', color: '#94A3B8' },
+  tabTextActive: { color: PURPLE },
+  heroBanner: { borderRadius: 20, padding: 24, marginBottom: 20, alignItems: 'flex-start' },
+  heroTitle: { fontSize: 24, fontWeight: '800', color: '#fff', marginBottom: 8 },
+  heroSubtitle: { fontSize: 14, color: 'rgba(255,255,255,0.85)', lineHeight: 20, marginBottom: 14 },
+  tierBadge: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 12 },
+  tierBadgeText: { color: '#fff', fontSize: 12, fontWeight: '800' },
+  statsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 20 },
+  statCard: { width: '47%', backgroundColor: '#fff', borderRadius: 14, padding: 16, alignItems: 'center', gap: 6, borderWidth: 1, borderColor: '#E2E8F0' },
+  statValue: { fontSize: 22, fontWeight: '800', color: '#0F172A' },
+  statLabel: { fontSize: 11, color: '#94A3B8' },
+  sectionTitle: { fontSize: 16, fontWeight: '700', color: '#0F172A', marginBottom: 12, marginTop: 8 },
+  linkBox: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#fff', borderRadius: 12, padding: 14, borderWidth: 1, borderColor: '#E2E8F0', gap: 10, marginBottom: 20 },
+  linkText: { flex: 1, fontSize: 13, color: '#64748B' },
+  tipRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginBottom: 10 },
+  tipText: { fontSize: 14, color: '#475569', flex: 1, lineHeight: 20 },
+  earningsCard: { backgroundColor: PURPLE, borderRadius: 20, padding: 24, alignItems: 'center', marginBottom: 20 },
+  earningsLabel: { fontSize: 13, color: 'rgba(255,255,255,0.8)', marginBottom: 6 },
+  earningsAmount: { fontSize: 44, fontWeight: '900', color: '#fff', marginBottom: 16 },
+  withdrawBtn: { backgroundColor: 'rgba(255,255,255,0.2)', paddingHorizontal: 24, paddingVertical: 12, borderRadius: 12 },
+  withdrawBtnText: { color: '#fff', fontWeight: '700', fontSize: 15 },
+  earningsRow: { flexDirection: 'row', justifyContent: 'space-between', backgroundColor: '#fff', borderRadius: 12, padding: 16, marginBottom: 8, borderWidth: 1, borderColor: '#E2E8F0' },
+  earningsKey: { fontSize: 15, color: '#475569' },
+  earningsVal: { fontSize: 15, fontWeight: '700', color: '#0F172A' },
+  tierCard: { backgroundColor: '#fff', borderRadius: 14, padding: 16, marginBottom: 10, borderWidth: 1, borderColor: '#E2E8F0', flexDirection: 'row', gap: 14 },
+  tierCardActive: { borderColor: PURPLE, borderWidth: 2 },
+  tierDot: { width: 12, height: 12, borderRadius: 6, marginTop: 4 },
+  tierHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 2 },
+  tierName: { fontSize: 16, fontWeight: '800', color: '#0F172A' },
+  currentLabel: { fontSize: 10, fontWeight: '800', color: PURPLE, backgroundColor: '#F5F3FF', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6 },
+  tierCommission: { fontSize: 13, fontWeight: '700', color: '#10B981', marginLeft: 'auto' },
+  tierRange: { fontSize: 12, color: '#94A3B8', marginBottom: 8 },
+  perkRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 },
+  perkText: { fontSize: 13, color: '#475569' },
+});

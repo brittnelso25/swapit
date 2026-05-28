@@ -1,0 +1,26 @@
+{
+  "expo": {
+    "name": "Swap It",
+    "slug": "swapit",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "swapit",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.swapit.app"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#84CC16"
+      },
+      "package": "com.swapit.app"
+    },
+    "plugins": [
+      "expo-status-bar"
+    ]
+  }
+}
